@@ -14,7 +14,7 @@ public final class LoginGUI extends JPanel
     private LoginError loginError;
     
     //Credentials
-    protected  String empID = "";
+    public static  String empID = "";
     protected  char[] empPassword;
     private final int textColumnSize = 25;
     public LoginGUI()

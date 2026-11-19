@@ -3,7 +3,9 @@ package employeemanagement;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import java.awt.*;
-public class EmployeeDashboard extends JPanel implements BaseGraphics
+import java.sql.ResultSet;
+import java.sql.SQLException;
+public class EmployeeDashboard extends JPanel implements BaseGraphics, SqlCommand
 {
     public static EmployeeDashboard instance;
 
@@ -88,18 +90,38 @@ public class EmployeeDashboard extends JPanel implements BaseGraphics
     //
     private void ButtonSetup() 
     {
+
         vpInfoBtn.addActionListener((e) ->{
+            SqlDatabase.getInstance().SetCommandDelegate(this);
+
+            SqlDatabase.getInstance().ExecuteSqlCommand("SELECT e.empID, e.empPassword FROM employees e;");
 
         });
 
         vPayInfobtn.addActionListener((e) -> {
+            SqlDatabase.getInstance().SetCommandDelegate(this);
 
         });
 
         vNewHireReport.addActionListener((e) -> {
 
-            
+            SqlDatabase.getInstance().SetCommandDelegate(this);
+
         });
+    }
+    @Override
+    public void Execute() throws SQLException
+    {
+        ResultSet result = SqlDatabase.getInstance().result;
+
+        while(result.next())
+        {
+            String empID = result.getString("empID");
+            String empPassword = result.getString("empPassword");
+
+            System.out.println("Employee ID: " + empID);
+            System.out.println("Employee Password: " + empPassword);
+        }
     }
 
 
