@@ -1,8 +1,8 @@
 package employeemanagement;
 
+import java.awt.*;
 import javax.swing.JButton;
 import javax.swing.JPanel;
-import java.awt.*;
 public class EmployeeDashboard extends JPanel implements BaseGraphics
 {
     public static EmployeeDashboard instance;
@@ -13,7 +13,7 @@ public class EmployeeDashboard extends JPanel implements BaseGraphics
 
     private JPanel fillPanel;
 
-    private GridBagConstraints gbc;
+    protected GridBagConstraints gbc;
 
     public EmployeeDashboard() 
     {
