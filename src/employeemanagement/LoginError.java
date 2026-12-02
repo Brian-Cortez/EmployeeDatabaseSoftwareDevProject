@@ -65,8 +65,9 @@ public class LoginError implements ActionListener, SqlCommand{
             if(login.empID.equals(SqlDatabase.getInstance().result.getString("e.empID")) &&
                String.valueOf(login.empPassword).equals(SqlDatabase.getInstance().result.getString("e.empPassword")))
             {
+                //! This checks there job title ID if the ID is 900 and over they're an ADMIN
                 if(SqlDatabase.getInstance().result.getInt("j.job_titleID") >= 900){
-                    login.errorOutputLabel.setText("Logging in!");
+                    login.errorOutputLabel.setText("Admin Logging in!");
                     ScreenManager.getInstance().setPanel(AdminDashboard.getInstance());
                 }
                 else
