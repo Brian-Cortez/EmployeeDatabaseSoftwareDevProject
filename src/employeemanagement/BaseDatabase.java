@@ -3,7 +3,6 @@ package employeemanagement;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 
 public class BaseDatabase{
@@ -25,7 +24,7 @@ public class BaseDatabase{
         try (Connection myConn0 = DriverManager.getConnection(url, user, sqlPassword)) {
             System.out.println("Connected Successfully!");
 
-            //Create a connection statment
+            //Create a connection statement
             myStmt = myConn0.createStatement();
 
             //Execute SQL Command 
@@ -48,5 +47,4 @@ public class BaseDatabase{
     {
         this.commandDelegate = commandDelegate;
     }
-    
 }

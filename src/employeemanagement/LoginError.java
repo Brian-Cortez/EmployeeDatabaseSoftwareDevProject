@@ -2,10 +2,7 @@ package employeemanagement;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import javax.swing.Action;
 
 public class LoginError implements ActionListener, SqlCommand{
 
@@ -13,7 +10,7 @@ public class LoginError implements ActionListener, SqlCommand{
     public static LoginError instance;
 
     //! SQL Command
-    private final String loginSqlCommand = "SELECT e.empID, e.empPassword FROM employees e;";
+    private final String loginSqlCommand = "SELECT e.empID, e.empPassword, j.job_titleID FROM employees e INNER JOIN employee_job_titles j ON e.empID = j.empID;";
 
     LoginError(LoginGUI login)
     {
@@ -39,7 +36,7 @@ public class LoginError implements ActionListener, SqlCommand{
         //Write down the code here (e.g. if your collecting)
         if(login.textField.getText().isEmpty() || login.passwordField.getPassword().length == 0)
             {
-                login.errorOutputLabel.setText("Please enter your credencials!");
+                login.errorOutputLabel.setText("Please enter your credentials!");
                 return;
             }
             else
@@ -62,12 +59,23 @@ public class LoginError implements ActionListener, SqlCommand{
         while(SqlDatabase.getInstance().result.next())
         {   
             //Compare the ID and Password from the database
+            //
+            //! We also gotta include the condition that it can be an admin login
+            // ! so we will place it here as well
             if(login.empID.equals(SqlDatabase.getInstance().result.getString("e.empID")) &&
                String.valueOf(login.empPassword).equals(SqlDatabase.getInstance().result.getString("e.empPassword")))
             {
+                //! This checks there job title ID if the ID is 900 and over they're an ADMIN
+                if(SqlDatabase.getInstance().result.getInt("j.job_titleID") >= 900){
+                    login.errorOutputLabel.setText("Admin Logging in!");
+                    ScreenManager.getInstance().setPanel(AdminDashboard.getInstance());
+                }
+                else
+                {
+                    login.errorOutputLabel.setText("Logging in!");
+                    ScreenManager.getInstance().setPanel(EmployeeDashboard.getInstance());
+                }
                 
-                login.errorOutputLabel.setText("Logging in!");
-                ScreenManager.getInstance().setPanel(EmployeeDashboard.getInstance());
                 break;
             }
             else if(SqlDatabase.getInstance().result.isLast())
