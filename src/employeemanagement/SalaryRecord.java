@@ -21,7 +21,7 @@ public class SalaryRecord {
 
     @Override
     public String toString() {
-        return String.format("%-6d %-15s %-15s $%,12.2f", empId, firstName, lastName, salary);
+        return String.format("%-6d %-15s %-15s $%,.2f", empId, firstName, lastName, salary);
     }
 }
 
