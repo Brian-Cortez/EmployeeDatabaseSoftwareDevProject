@@ -1,130 +1,159 @@
 package employeemanagement;
 
-import javax.swing.JButton;
-import javax.swing.JPanel;
 import java.awt.*;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-public class EmployeeDashboard extends JPanel implements BaseGraphics, SqlCommand
-{
+import javax.swing.*;
+
+public class EmployeeDashboard extends JPanel implements BaseGraphics, SqlCommand {
+
     public static EmployeeDashboard instance;
 
-    private JButton vpInfoBtn; //View Personal Information Button
-    private JButton vPayInfobtn; //View Pay History Button
-    private JButton vNewHireReport; //View New Hire Report
+    private JButton vpInfoBtn;
+    private JButton vPayInfobtn;
+    private JButton vNewHireReport;
 
-    private JPanel fillPanel;
+    protected JPanel sidebarPanel;
+    protected JPanel contentPanel;
+    protected JPanel searchPanel;
+    protected JPanel outputPanel;
+    protected JPanel fillPanel;
 
-    private GridBagConstraints gbc;
+    protected GridBagConstraints gbc;
 
-    public EmployeeDashboard() 
-    {
-        ShowGraphics();
+    public EmployeeDashboard() {
+        this(true);
     }
-    public static EmployeeDashboard getInstance()
-    {
-        if(instance == null)
-        {
+
+    protected EmployeeDashboard(boolean initializeGraphics) {
+        if (initializeGraphics) {
+            ShowGraphics();
+        }
+    }
+
+    public static EmployeeDashboard getInstance() {
+        if (instance == null) {
             instance = new EmployeeDashboard();
         }
+
         return instance;
     }
 
- 
- 
     @Override
     public void ShowGraphics() {
+
+        removeAll();
         InitComponents();
-        
-        setLayout(new GridBagLayout());
 
+        // Main dashboard layout
+        setLayout(new BorderLayout(10, 10));
+
+        sidebarPanel.setLayout(new GridBagLayout());
+        sidebarPanel.setPreferredSize(new Dimension(280, 0));
+
+        contentPanel.setLayout(new BorderLayout(10, 10));
+        searchPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
+        outputPanel.setLayout(new BorderLayout());
+
+        // Sidebar constraints
         gbc = new GridBagConstraints();
+
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.fill = GridBagConstraints.NORTHWEST;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(10, 20, 10, 10);
-
-        // View Personal Information
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.weightx = 1.0;
         gbc.weighty = 0;
-        vpInfoBtn.setMargin(new Insets(50, 50, 50, 50));
-        add(vpInfoBtn, gbc);
 
-        // View Pay History
+        AddSidebarButton(vpInfoBtn, 0);
+        AddSidebarButton(vPayInfobtn, 1);
+        AddSidebarButton(vNewHireReport, 2);
+
+        AddSidebarFiller(3);
+
+        // Main content area
+        contentPanel.add(searchPanel, BorderLayout.NORTH);
+        contentPanel.add(outputPanel, BorderLayout.CENTER);
+
+        // Add both sections to the dashboard
+        add(sidebarPanel, BorderLayout.WEST);
+        add(contentPanel, BorderLayout.CENTER);
+
+        revalidate();
+        repaint();
+    }
+
+    protected void AddSidebarButton(JButton button, int row) {
+
         gbc.gridx = 0;
-        gbc.gridy = 1;
-        vPayInfobtn.setMargin(new Insets(50, 50, 50, 50));
-        add(vPayInfobtn, gbc);
+        gbc.gridy = row;
 
-        // View New Hire Report
+        gbc.weightx = 1.0;
+        gbc.weighty = 0;
+
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
+
+        button.setMargin(new Insets(25, 15, 25, 15));
+
+        sidebarPanel.add(button, gbc);
+    }
+
+    protected void AddSidebarFiller(int row) {
+
+        sidebarPanel.remove(fillPanel);
+
         gbc.gridx = 0;
-        gbc.gridy = 2;
-        vNewHireReport.setMargin(new Insets(50, 50, 50, 50));
-        add(vNewHireReport, gbc);
+        gbc.gridy = row;
 
-
-        gbc.fill = GridBagConstraints.CENTER;
-        gbc.anchor = GridBagConstraints.CENTER;
-        // Empty space pushes buttons to the top-left
-        gbc.gridy = 3;
-        gbc.gridx = 0;
         gbc.weightx = 1.0;
         gbc.weighty = 1.0;
 
-        add(fillPanel, gbc);
+        gbc.fill = GridBagConstraints.BOTH;
+
+        sidebarPanel.add(fillPanel, gbc);
     }
 
-    private void InitComponents()
-    {
+    private void InitComponents() {
+
         vpInfoBtn = new JButton("View Personal Info");
         vPayInfobtn = new JButton("View Pay History");
         vNewHireReport = new JButton("View New Hire Report");
 
+        sidebarPanel = new JPanel();
+        contentPanel = new JPanel();
+        searchPanel = new JPanel();
+        outputPanel = new JPanel();
         fillPanel = new JPanel();
-
 
         ButtonSetup();
     }
-    //
-    private void ButtonSetup() 
-    {
 
-        vpInfoBtn.addActionListener((e) ->{
-            SqlDatabase.getInstance().SetCommandDelegate(this);
+    protected void SetOutput(JComponent component) {
 
-            SqlDatabase.getInstance().ExecuteSqlCommand("SELECT e.empID, e.empPassword FROM employees e;");
+        outputPanel.removeAll();
+        outputPanel.add(component, BorderLayout.CENTER);
 
+        outputPanel.revalidate();
+        outputPanel.repaint();
+    }
+
+    private void ButtonSetup() {
+
+        vpInfoBtn.addActionListener(e -> {
+            SetOutput(new JLabel("Personal Information"));
         });
 
-        vPayInfobtn.addActionListener((e) -> {
-            SqlDatabase.getInstance().SetCommandDelegate(this);
-
+        vPayInfobtn.addActionListener(e -> {
+            SetOutput(new JLabel("Pay History"));
         });
 
-        vNewHireReport.addActionListener((e) -> {
-
-            SqlDatabase.getInstance().SetCommandDelegate(this);
-
+        vNewHireReport.addActionListener(e -> {
+            SetOutput(new JLabel("New Hire Report"));
         });
     }
+
     @Override
-    public void Execute() throws SQLException
+    public void Execute() throws SQLException 
     {
-        ResultSet result = SqlDatabase.getInstance().result;
-
-        while(result.next())
-        {
-            String empID = result.getString("empID");
-            String empPassword = result.getString("empPassword");
-
-            System.out.println("Employee ID: " + empID);
-            System.out.println("Employee Password: " + empPassword);
-        }
+        
     }
-
-
-
-
 }
