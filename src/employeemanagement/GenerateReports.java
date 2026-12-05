@@ -1,7 +1,6 @@
 
 import java.sql.*;
 import java.time.LocalDate;
-import java.util.Scanner;
 
 public class GenerateReports {
     public static void payByJobTitle(
@@ -148,6 +147,115 @@ public static void payHistory(Connection conn, int empID) {
     } catch (SQLException e) {
         System.out.println(
             "Error generating pay history: " + e.getMessage());
+    }
+}
+
+public static void newEmployeeHires(
+        Connection conn, String startDate, String endDate) {
+
+    String sql =
+        "SELECT empID, Fname, Lname, HireDate " +
+        "FROM employees " +
+        "WHERE HireDate BETWEEN ? AND ? " +
+        "ORDER BY HireDate DESC";
+
+    try {
+        LocalDate start = LocalDate.parse(startDate);
+        LocalDate end = LocalDate.parse(endDate);
+
+        if (start.isAfter(end)) {
+            System.out.println("Invalid date range.");
+            return;
+        }
+
+        try (PreparedStatement stmt =
+                 conn.prepareStatement(sql)) {
+
+            stmt.setDate(1, Date.valueOf(start));
+            stmt.setDate(2, Date.valueOf(end));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                System.out.println(
+                    "\n=== NEW EMPLOYEE HIRES ===");
+
+                System.out.println(
+                    "From: " + startDate + " To: " + endDate);
+
+                boolean found = false;
+
+                while (rs.next()) {
+                    found = true;
+
+                    System.out.printf(
+                        "ID: %d | %s %s | Hired: %s%n",
+                        rs.getInt("empID"),
+                        rs.getString("Fname"),
+                        rs.getString("Lname"),
+                        rs.getDate("HireDate"));
+                }
+
+                if (!found) {
+                    System.out.println(
+                        "No employees hired in this date range.");
+                }
+            }
+        }
+
+    } catch (SQLException | IllegalArgumentException e) {
+        System.out.println(
+            "Error generating report: " + e.getMessage());
+    }
+}
+
+public static void employeesByJobTitle(Connection conn) {
+
+    String sql =
+        "SELECT j.job_title, e.empID, e.Fname, e.Lname " +
+        "FROM employees e " +
+        "JOIN employee_job_titles ej " +
+        "ON e.empID = ej.empID " +
+        "JOIN job_titles j " +
+        "ON ej.job_titleID = j.job_titleID " +
+        "ORDER BY j.job_title, e.Lname, e.Fname";
+
+    try (PreparedStatement stmt =
+             conn.prepareStatement(sql);
+         ResultSet rs = stmt.executeQuery()) {
+
+        System.out.println(
+            "\n=== EMPLOYEES GROUPED BY JOB TITLE ===");
+
+        String currentTitle = null;
+        boolean found = false;
+
+        while (rs.next()) {
+            found = true;
+
+            String jobTitle = rs.getString("job_title");
+
+            if (!jobTitle.equals(currentTitle)) {
+                currentTitle = jobTitle;
+
+                System.out.println(
+                    "\nJob Title: " + jobTitle);
+                System.out.println("-------------------------");
+            }
+
+            System.out.printf(
+                "Employee ID: %d | %s %s%n",
+                rs.getInt("empID"),
+                rs.getString("Fname"),
+                rs.getString("Lname"));
+        }
+
+        if (!found) {
+            System.out.println("No employees found.");
+        }
+
+    } catch (SQLException e) {
+        System.out.println(
+            "Error generating report: " + e.getMessage());
     }
 }
 
