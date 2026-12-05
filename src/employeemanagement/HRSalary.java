@@ -86,6 +86,10 @@ public class HRSalary implements SalaryOperations {
     private SalaryRecord mapRow(ResultSet rs) throws SQLException {
         return new SalaryRecord(rs.getInt(COL_ID), rs.getString(COL_FIRST),
                                 rs.getString(COL_LAST), rs.getDouble(COL_SALARY));
+                                
     }
+
 }
+
+    
 
