@@ -19,30 +19,45 @@ public class HRPayrollReports implements PayrollReports {
     }
 
     @Override
-    public List<PayStatement> getPayHistory(int empId) throws SQLException {
-        String sql = "SELECT payID, empid, pay_date, earnings, fed_tax, fed_med, fed_SS, state_tax, "
-                   + "retire_401k, health_care FROM payroll WHERE empid = ? ORDER BY pay_date DESC";
-        List<PayStatement> history = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, empId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    history.add(new PayStatement(rs.getInt("payID"), rs.getInt("empid"),
-                            rs.getDate("pay_date"), rs.getDouble("earnings"), rs.getDouble("fed_tax"),
-                            rs.getDouble("fed_med"), rs.getDouble("fed_SS"), rs.getDouble("state_tax"),
-                            rs.getDouble("retire_401k"), rs.getDouble("health_care")));
-                }
+public List<PayStatement> getPayHistory(int empId) throws SQLException {
+
+    String sql = "SELECT empID, pay_date, earnings, fed_tax, " +
+                 "fed_med, fed_SS, state_tax, retire_401k, health_care " +
+                 "FROM payroll WHERE empID = ? ORDER BY pay_date DESC";
+
+    List<PayStatement> history = new ArrayList<>();
+
+    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setInt(1, empId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                history.add(new PayStatement(
+                    rs.getInt("empID"),
+                    rs.getDate("pay_date"),
+                    rs.getDouble("earnings"),
+                    rs.getDouble("fed_tax"),
+                    rs.getDouble("fed_med"),
+                    rs.getDouble("fed_SS"),
+                    rs.getDouble("state_tax"),
+                    rs.getDouble("retire_401k"),
+                    rs.getDouble("health_care")
+                ));
             }
         }
-        return history;
     }
+
+    return history;
+}
 
     @Override
     public List<ReportLine> getMonthlyPayByJobTitle(int year, int month) throws SQLException {
         String sql = "SELECT jt.job_title AS label, SUM(p.earnings) AS total "
                    + "FROM payroll p "
                    + "JOIN employee_job_titles ejt ON p.empid = ejt.empid "
-                   + "JOIN job_titles jt ON ejt.job_title_id = jt.job_title_id "
+                   + "JOIN job_titles jt ON ejt.job_titleID = jt.job_titleID "
                    + "WHERE YEAR(p.pay_date) = ? AND MONTH(p.pay_date) = ? "
                    + "GROUP BY jt.job_title ORDER BY total DESC";
         return runGroupedReport(sql, year, month);
@@ -53,7 +68,7 @@ public class HRPayrollReports implements PayrollReports {
         String sql = "SELECT d.Name AS label, SUM(p.earnings) AS total "
                    + "FROM payroll p "
                    + "JOIN employee_division ed ON p.empid = ed.empid "
-                   + "JOIN division d ON ed.div_ID = d.ID "
+                   + "JOIN division d ON ed.divID = d.divID "
                    + "WHERE YEAR(p.pay_date) = ? AND MONTH(p.pay_date) = ? "
                    + "GROUP BY d.Name ORDER BY total DESC";
         return runGroupedReport(sql, year, month);

@@ -4,7 +4,6 @@ import java.sql.Date;
 
 /** One row of an employee's pay statement history. */
 public class PayStatement {
-    private final int payId;
     private final int empId;
     private final Date payDate;
     private final double earnings;
@@ -15,9 +14,9 @@ public class PayStatement {
     private final double retire401k;
     private final double healthCare;
 
-    public PayStatement(int payId, int empId, Date payDate, double earnings, double fedTax,
+    public PayStatement(int empId, Date payDate, double earnings, double fedTax,
                         double fedMed, double fedSS, double stateTax, double retire401k, double healthCare) {
-        this.payId = payId;
+
         this.empId = empId;
         this.payDate = payDate;
         this.earnings = earnings;
@@ -29,7 +28,6 @@ public class PayStatement {
         this.healthCare = healthCare;
     }
 
-    public int getPayId()          { return payId; }
     public int getEmpId()          { return empId; }
     public Date getPayDate()       { return payDate; }
     public double getEarnings()    { return earnings; }

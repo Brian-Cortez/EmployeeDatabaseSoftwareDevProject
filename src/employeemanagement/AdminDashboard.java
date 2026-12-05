@@ -11,6 +11,7 @@ public class AdminDashboard extends EmployeeDashboard {
     private static AdminDashboard instance;
 
     private JButton generateReportBtn;
+    private JButton manageEmployeesBtn;
     private JButton updateEmpSalaryBtn;
 
     private JButton searchBtn;
@@ -46,7 +47,8 @@ public class AdminDashboard extends EmployeeDashboard {
         AddSidebarButton(updateEmpSalaryBtn, 4);
 
         // Move the filler underneath all buttons
-        AddSidebarFiller(5);
+        AddSidebarButton(manageEmployeesBtn, 5);
+        AddSidebarFiller(6);
 
         // Add search components to the top
         searchPanel.add(empAutoSearch);
@@ -59,6 +61,7 @@ public class AdminDashboard extends EmployeeDashboard {
 
     private void InitAdminComponents() {
 
+        manageEmployeesBtn = new JButton("Manage Employees");
         generateReportBtn = new JButton("Generate Report");
         updateEmpSalaryBtn = new JButton("Update Employee Salary");
 
@@ -78,12 +81,13 @@ public class AdminDashboard extends EmployeeDashboard {
 
     private void AdminButtonSetup() {
 
+        manageEmployeesBtn.addActionListener(e -> SetOutput(new HRConsole(0)));
         generateReportBtn.addActionListener(e -> {
             ShowReport();
         });
 
         updateEmpSalaryBtn.addActionListener(e -> {
-            SetOutput(new JLabel("Update Employee Salary"));
+            SetOutput(new HRConsole(4));
         });
 
         searchBtn.addActionListener(e -> {
@@ -166,6 +170,6 @@ public class AdminDashboard extends EmployeeDashboard {
 
     private void ShowReport() {
 
-       //use the SetOutput function here
+       SetOutput(new HRConsole(9));
     }
 }
