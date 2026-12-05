@@ -19,6 +19,7 @@ public class AdminDashboard extends EmployeeDashboard {
 
     private final EmployeeSearchService searchService = new EmployeeSearchService();
 
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public AdminDashboard() {
         super(false);
         ShowGraphics();
