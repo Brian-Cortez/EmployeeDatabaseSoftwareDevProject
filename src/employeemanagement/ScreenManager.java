@@ -1,13 +1,11 @@
 package employeemanagement;
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 public class ScreenManager 
 {
 
     public static ScreenManager instance;
 
-    private LoginGUI loginGui;
-    private EmployeeDashboard empDashboard;
     private JFrame windowFrame;
     private JPanel guiPanel;
 
@@ -32,7 +30,7 @@ public class ScreenManager
         return instance;
     }
 
-    public void InitializeWindow()
+    private void InitializeWindow()
     {
         windowFrame = new JFrame("Employee Login");
 

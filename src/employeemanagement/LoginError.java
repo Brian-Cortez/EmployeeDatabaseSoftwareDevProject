@@ -37,14 +37,13 @@ public class LoginError implements ActionListener, SqlCommand{
         if(login.textField.getText().isEmpty() || login.passwordField.getPassword().length == 0)
             {
                 login.errorOutputLabel.setText("Please enter your credentials!");
-                
             }
             else
             {
-                login.empID = login.textField.getText();
+                LoginGUI.empID = login.textField.getText();
                 login.empPassword = login.passwordField.getPassword();
 
-                System.out.println(login.empID);
+                System.out.println(LoginGUI.empID);
                 System.out.println(login.empPassword);
 
                 //login to sql database
@@ -62,7 +61,7 @@ public class LoginError implements ActionListener, SqlCommand{
             //
             //! We also gotta include the condition that it can be an admin login
             // ! so we will place it here as well
-            if(login.empID.equals(SqlDatabase.getInstance().result.getString("e.empID")) &&
+            if(LoginGUI.empID.equals(SqlDatabase.getInstance().result.getString("e.empID")) &&
                String.valueOf(login.empPassword).equals(SqlDatabase.getInstance().result.getString("e.empPassword")))
             {
                 //! This checks there job title ID if the ID is 900 and over they're an ADMIN

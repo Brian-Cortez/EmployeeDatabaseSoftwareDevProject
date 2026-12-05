@@ -1,6 +1,10 @@
 package employeemanagement;
 
+import java.awt.BorderLayout;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class AdminDashboard extends EmployeeDashboard {
 
@@ -13,6 +17,9 @@ public class AdminDashboard extends EmployeeDashboard {
     private JTextField empSearchField;
     private JComboBox<String> empAutoSearch;
 
+    private final EmployeeSearchService searchService = new EmployeeSearchService();
+
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public AdminDashboard() {
         super(false);
         ShowGraphics();
@@ -86,34 +93,75 @@ public class AdminDashboard extends EmployeeDashboard {
 
             String searchType = (String) empAutoSearch.getSelectedItem();
 
-            System.out.println(searchType + ": " + searchValue);
+            RunSearch(searchType, searchValue);
+        });
 
-            // Execute employee search SQL command here
-            switch (searchType) {
-                case "Employee ID" -> {
-                    //Add code here
+        // Pressing Enter in the search box also searches
+        empSearchField.addActionListener(e -> searchBtn.doClick());
+    }
 
-                }
-                case "First Name" -> {
-                    //Add code here
+    // Runs the search off the screen thread so the window does not freeze
+    private void RunSearch(String searchType, String searchValue) {
 
-                }
-                case "Last Name" -> {
-                    //Add code here
+        searchBtn.setEnabled(false);
+        SetOutput(new JLabel("Searching..."));
 
-                }
-                case "SSN" -> {
-                    //Add code here
+        new SwingWorker<List<EmployeeRecord>, Void>() {
 
-                }
-                case "Date of Birth" -> {
-                    //Add code here
-                    
-                }
-                default -> {
+            @Override
+            protected List<EmployeeRecord> doInBackground() throws Exception {
+                return searchService.search(searchType, searchValue);
+            }
+
+            @Override
+            protected void done() {
+                searchBtn.setEnabled(true);
+                try {
+                    ShowSearchResults(get());
+                } catch (ExecutionException ex) {
+                    Throwable cause = ex.getCause();
+                    if (cause instanceof IllegalArgumentException) {
+                        SetOutput(new JLabel(cause.getMessage()));
+                    } else {
+                        System.out.println("Search error: " + cause);
+                        SetOutput(new JLabel("Could not search the database. Try again later."));
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
                 }
             }
-        });
+        }.execute();
+    }
+
+    private void ShowSearchResults(List<EmployeeRecord> results) {
+
+        if (results.isEmpty()) {
+            SetOutput(new JLabel("No match for employee."));
+            return;
+        }
+
+        String[] columns = { "Employee ID", "First Name", "Last Name", "Email",
+                             "Hire Date", "Salary", "SSN", "Date of Birth" };
+
+        DefaultTableModel model = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        for (EmployeeRecord record : results) {
+            model.addRow(record.toRow());
+        }
+
+        JTable table = new JTable(model);
+        table.setAutoCreateRowSorter(true);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(new JLabel(results.size() + " employee(s) found"), BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        SetOutput(panel);
     }
 
     private void ShowReport() {

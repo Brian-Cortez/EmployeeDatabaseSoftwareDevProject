@@ -1,7 +1,7 @@
 
+
 import java.sql.*;
 import java.time.LocalDate;
-import java.util.Scanner;
 
 public class GenerateReports {
     public static void payByJobTitle(

@@ -24,6 +24,7 @@ public final class EmployeeDashboard extends JPanel implements BaseGraphics, Sql
         this(true);
     }
 
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     protected EmployeeDashboard(boolean initializeGraphics) {
         if (initializeGraphics) {
             ShowGraphics();
