@@ -4,7 +4,7 @@ import java.awt.*;
 import java.sql.SQLException;
 import javax.swing.*;
 
-public class EmployeeDashboard extends JPanel implements BaseGraphics, SqlCommand {
+public final class EmployeeDashboard extends JPanel implements BaseGraphics, SqlCommand {
 
     public static EmployeeDashboard instance;
 

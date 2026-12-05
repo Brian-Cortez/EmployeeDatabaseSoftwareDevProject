@@ -17,8 +17,4 @@ public interface SalaryOperations {
 
     /** Total of all salaries. */
     double getTotalPayroll() throws SQLException;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 02ee877 ( Add a new file)

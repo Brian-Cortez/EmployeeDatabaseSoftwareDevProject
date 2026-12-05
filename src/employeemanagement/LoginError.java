@@ -37,7 +37,7 @@ public class LoginError implements ActionListener, SqlCommand{
         if(login.textField.getText().isEmpty() || login.passwordField.getPassword().length == 0)
             {
                 login.errorOutputLabel.setText("Please enter your credentials!");
-                return;
+                
             }
             else
             {
