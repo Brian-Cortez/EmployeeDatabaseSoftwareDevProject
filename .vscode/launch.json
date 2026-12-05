@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "HRMain",
+            "request": "launch",
+            "mainClass": "employeemanagement.HRMain",
+            "projectName": "EmployeeDatabaseSoftwareDevProject_73074f48"
+        },
+        {
+            "type": "java",
             "name": "CardLayoutExample",
             "request": "launch",
             "mainClass": "employeemanagement.CardLayoutExample",
